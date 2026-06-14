@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐍 Guía Interactiva Django</title>
+<style>
+  :root {
+    --primary: #092e20;
+    --primary-light: #0c4b33;
+    --accent: #44b78b;
+    --accent-light: #e8f5f0;
+    --danger: #dc3545;
+    --warning: #ffc107;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text-muted: #64748b;
+    --border: #e2e8f0;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    color: white;
+    padding: 2rem 1rem;
+    text-align: center;
+  }
+  header h1 { font-size: 1.8rem; margin-bottom: .5rem; }
+  header h1 span { color: var(--accent); }
+  header p { opacity: .85; font-size: .95rem; max-width: 600px; margin: 0 auto; }
+  .badge-header {
+    display: inline-block;
+    background: rgba(255,255,255,0.15);
+    padding: .25rem 1rem;
+    border-radius: 20px;
+    font-size: .8rem;
+    margin-top: .75rem;
+  }
+  /* Container */
+  .container { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; }
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: .75rem 1rem;
+    border: 2px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    cursor: pointer;
+    font-weight: 600;
+    font-size: .85rem;
+    color: var(--text-muted);
+    transition: all .2s;
+    text-align: center;
+  }
+  .tab-btn:hover { border-color: var(--accent); color: var(--primary); }
+  .tab-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    color: var(--primary);
+  }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+  /* Step Card */
+  .step-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: .75rem;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    transition: box-shadow .2s;
+  }
+  .step-card:hover { box-shadow: var(--shadow-lg); }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+  }
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: .85rem;
+    flex-shrink: 0;
+  }
+  .step-num.done { background: var(--accent); opacity: .7; }
+  .step-title { flex: 1; font-weight: 600; font-size: .95rem; }
+  .step-toggle {
+    color: var(--text-muted);
+    font-size: .8rem;
+    transition: transform .2s;
+  }
+  .step-card.open .step-toggle { transform: rotate(180deg); }
+  .step-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height .35s ease, padding .35s ease;
+    padding: 0 1.25rem;
+  }
+  .step-card.open .step-body {
+    max-height: 600px;
+    padding: 0 1.25rem 1.25rem;
+  }
+  .step-body p { font-size: .9rem; color: var(--text-muted); margin-bottom: .75rem; }
+  /* Code block */
+  .code-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: .85rem;
+    position: relative;
+    overflow-x: auto;
+    margin-bottom: .75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .code-block .lang-tag {
+    position: absolute;
+    top: 6px;
+    right: 44px;
+    font-size: .7rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: #334155;
+    border: none;
+    color: #94a3b8;
+    padding: 4px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: .75rem;
+    transition: all .2s;
+  }
+  .copy-btn:hover { background: #475569; color: white; }
+  .copy-btn.copied { background: var(--accent); color: white; }
+  /* Notes */
+  .note {
+    padding: .75rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: .85rem;
+    margin-bottom: .75rem;
+    display: flex;
+    gap: .5rem;
+    align-items: flex-start;
+  }
+  .note-warning {
+    background: #fff8e1;
+    border-left: 4px solid var(--warning);
+    color: #664d03;
+  }
+  .note-info {
+    background: #e0f2fe;
+    border-left: 4px solid #0ea5e9;
+    color: #075985;
+  }
+  .note-success {
+    background: var(--accent-light);
+    border-left: 4px solid var(--accent);
+    color: #155724;
+  }
+  /* Progress */
+  .progress-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #2dd4a0);
+    border-radius: 3px;
+    transition: width .5s ease;
+    width: 0%;
+  }
+  .progress-text { font-size: .8rem; color: var(--text-muted); margin-bottom: .5rem; }
+  /* Tree */
+  .tree {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: .85rem;
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+    line-height: 1.8;
+    overflow-x: auto;
+  }
+  .tree .folder { color: #fbbf24; }
+  .tree .file { color: #94a3b8; }
+  .tree .highlight { color: var(--accent); font-weight: 600; }
+  .tree .comment { color: #64748b; font-style: italic; }
+  .tree .indent { padding-left: 1.5rem; }
+  .tree .indent2 { padding-left: 3rem; }
+  .tree .indent3 { padding-left: 4.5rem; }
+  /* Copyable inline */
+  .cmd {
+    display: inline-block;
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: .15rem .5rem;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: .85rem;
+    cursor: pointer;
+    transition: all .15s;
+  }
+  .cmd:hover { background: #334155; }
+  .cmd.copied { background: var(--accent); color: white; }
+  /* Settings Block */
+  .settings-block {
+    background: #1e293b;
+    color: #e2e8f0;
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: .85rem;
+    position: relative;
+    overflow-x: auto;
+    margin-bottom: .75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  /* Tab icons */
+  .tab-icon { margin-right: 6px; }
+  /* Responsive */
+  @media (max-width: 640px) {
+    header h1 { font-size: 1.4rem; }
+    .tab-btn { min-width: 100px; font-size: .8rem; padding: .6rem .5rem; }
+    .step-header { padding: .75rem 1rem; }
+  }
+  /* Checkmark */
+  .check-btn {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all .2s;
+    font-size: .75rem;
+    color: transparent;
+  }
+  .check-btn.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  /* Clear button */
+  .clear-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: .4rem 1rem;
+    font-size: .8rem;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .clear-btn:hover { border-color: var(--danger); color: var(--danger); }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  /* Section intro */
+  .section-intro {
+    background: var(--accent-light);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+    font-size: .9rem;
+    color: var(--primary);
+  }
+  .section-intro strong { color: var(--primary); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐍 <span>Django</span> desde Cero</h1>
+  <p>Guía interactiva para crear proyectos Django con CoreUI, PostgreSQL y más</p>
+  <div class="badge-header">🎓 Material educativo — TEC UCT</div>
+</header>
+
+<div class="container">
+
+  <!-- TABS -->
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="tab1">🏗️ Crear Proyecto + CoreUI</button>
+    <button class="tab-btn" data-tab="tab2">🐘 PostgreSQL</button>
+    <button class="tab-btn" data-tab="tab3">⚙️ Django Básico</button>
+  </div>
+
+  <!-- ============ TAB 1: CoreUI ============ -->
+  <div class="tab-content active" id="tab1">
+    <div class="section-intro">
+      <strong>🏗️ Proyecto Django con CoreUI Bootstrap</strong> — 16 pasos para crear un proyecto Django desde cero con el template CoreUI.
+    </div>
+    <div class="flex-between">
+      <div>
+        <span class="progress-text" id="progress1-text">0 / 16 completado</span>
+      </div>
+      <button class="clear-btn" onclick="clearProgress('tab1')">✕ Reiniciar progreso</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress1-fill"></div></div>
+
+    <div id="steps-tab1">
+      <div class="step-card" data-tab="tab1" data-step="0">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">1</span>
+          <span class="step-title">Crear carpeta vacía del proyecto</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Crea una carpeta para tu proyecto. Puedes usar cualquier nombre descriptivo.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>mkdir core_ui_project
+cd core_ui_project</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="1">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">2</span>
+          <span class="step-title">Crear entorno virtual</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Aísla las dependencias del proyecto en un entorno virtual independiente.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python -m venv myenv</div>
+          <div class="note note-info">💡 El nombre <code>myenv</code> es solo una convención. Puedes llamarlo <code>venv</code>, <code>.venv</code>, o como prefieras.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="2">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">3</span>
+          <span class="step-title">Activar entorno virtual</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Activa el entorno para que los comandos de Python y pip usen el entorno aislado.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button># Windows
+myenv\Scripts\activate
+
+# Mac / Linux
+source myenv/bin/activate</div>
+          <div class="note note-success">✅ Sabrás que está activo cuando veas <code>(myenv)</code> al inicio del prompt.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="3">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">4</span>
+          <span class="step-title">Instalar Django</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Instala Django dentro del entorno virtual activo.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>pip install django</div>
+          <div class="note note-info">💡 Para verificar: <code>python -m django --version</code></div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="4">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">5</span>
+          <span class="step-title">Crear proyecto Django</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Crea el proyecto Django con el nombre que usarás para el template CoreUI.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>django-admin startproject core_ui</div>
+          <div class="note note-info">💡 Si agregas un punto al final (<code>startproject core_ui .</code>), los archivos se crean en el directorio actual (estructura modular).</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="5">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">6</span>
+          <span class="step-title">Ingresar a la carpeta del proyecto</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Entra al directorio del proyecto recién creado.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>cd core_ui</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="6">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">7</span>
+          <span class="step-title">Inicializar npm y descargar CoreUI</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Inicializa npm y descarga la plantilla gratuita de CoreUI Bootstrap.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>npm init -y
+npm install @coreui/coreui @coreui/icons</div>
+          <div class="note note-info">💡 CoreUI Free está disponible en <a href="https://coreui.io/product/free-bootstrap-admin-template/" target="_blank" style="color:#0ea5e9;">coreui.io</a>. También puedes descargar el ZIP manualmente.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="7">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">8</span>
+          <span class="step-title">Copiar assets a static/</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Copia los archivos CSS, JS e imágenes de CoreUI a la carpeta <code>static/</code> del proyecto.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>mkdir -p core_ui/static/coreui
+cp -r node_modules/@coreui/coreui/dist/ core_ui/static/coreui/
+cp -r node_modules/@coreui/icons/ core_ui/static/coreui/icons/</div>
+          <div class="note note-warning">⚠️ Asegúrate de que la carpeta <code>static/</code> esté dentro del directorio del proyecto (<code>core_ui/</code>), no en la raíz.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="8">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">9</span>
+          <span class="step-title">Configurar settings.py</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Edita <code>core_ui/settings.py</code> para registrar la app, configurar templates y estáticos.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># core_ui/settings.py
+
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'myapp',  # ← Agrega tu app aquí
+]
+
+TEMPLATES = [
+    {
+        'BACKEND': 'django.template.backends.django.DjangoTemplates',
+        'DIRS': [BASE_DIR / 'templates'],  # ← Carpeta de templates
+        'APP_DIRS': True,
+        ...
+    },
+]
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'core_ui' / 'static',  # ← Ruta a tus assets
+]
+
+STATIC_URL = '/static/'</div>
+          <div class="note note-warning">⚠️ No olvides agregar <code>STATICFILES_DIRS</code> — sin esto Django no encontrará los archivos de CoreUI.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="9">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">10</span>
+          <span class="step-title">Crear aplicación</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Crea tu primera app dentro del proyecto.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py startapp myapp</div>
+          <div class="note note-info">💡 Ya la registramos en <code>INSTALLED_APPS</code> en el paso anterior como <code>'myapp'</code>.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="10">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">11</span>
+          <span class="step-title">Crear los modelos</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Define tus modelos en <code>myapp/models.py</code>.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># myapp/models.py
+from django.db import models
+
+class Tarea(models.Model):
+    titulo = models.CharField(max_length=200)
+    descripcion = models.TextField(blank=True)
+    completada = models.BooleanField(default=False)
+    creada = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.titulo</div>
+          <div class="note note-info">💡 Este es solo un ejemplo. Crea los modelos que necesites para tu proyecto.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="11">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">12</span>
+          <span class="step-title">Crear migraciones</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Genera los archivos de migración a partir de tus modelos.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py makemigrations</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="12">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">13</span>
+          <span class="step-title">Aplicar migraciones</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Ejecuta las migraciones para crear las tablas en la base de datos.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py migrate</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="13">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">14</span>
+          <span class="step-title">Editar admin.py</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Registra tus modelos en el panel de administración de Django.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># myapp/admin.py
+from django.contrib import admin
+from .models import Tarea
+
+admin.site.register(Tarea)</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="14">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">15</span>
+          <span class="step-title">Crear vistas y URLs</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Define las vistas en <code>views.py</code> y configura las rutas.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># myapp/views.py
+from django.shortcuts import render
+from .models import Tarea
+
+def index(request):
+    tareas = Tarea.objects.all()
+    return render(request, 'index.html', {'tareas': tareas})</div>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># myapp/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.index, name='index'),
+]</div>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># core_ui/urls.py (proyecto)
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('myapp.urls')),
+]</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab1" data-step="15">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">16</span>
+          <span class="step-title">Crear templates HTML con CoreUI</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Crea una carpeta <code>templates/</code> y extiende el layout de CoreUI en tus templates.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>mkdir templates</div>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button>{# templates/base_coreui.html #}
+{% load static %}
+&lt;!DOCTYPE html&gt;
+&lt;html lang="es"&gt;
+&lt;head&gt;
+    &lt;meta charset="UTF-8"&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;
+    &lt;title&gt;{% block title %}CoreUI Django{% endblock %}&lt;/title&gt;
+    &lt;link rel="stylesheet" href="{% static 'coreui/dist/css/coreui.min.css' %}"&gt;
+    &lt;link rel="stylesheet" href="{% static 'coreui/icons/css/all.min.css' %}"&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    {% block content %}{% endblock %}
+    &lt;script src="{% static 'coreui/dist/js/coreui.bundle.min.js' %}"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</div>
+          <div class="note note-success">✅ ¡Listo! Corre <code>python manage.py runserver</code> y visita <code>http://127.0.0.1:8000</code></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TAB 2: PostgreSQL ============ -->
+  <div class="tab-content" id="tab2">
+    <div class="section-intro">
+      <strong>🐘 Conectar PostgreSQL a Django</strong> — 6 pasos para configurar PostgreSQL como base de datos de tu proyecto Django.
+    </div>
+    <div class="flex-between">
+      <div>
+        <span class="progress-text" id="progress2-text">0 / 6 completado</span>
+      </div>
+      <button class="clear-btn" onclick="clearProgress('tab2')">✕ Reiniciar progreso</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress2-fill"></div></div>
+
+    <div id="steps-tab2">
+      <div class="step-card" data-tab="tab2" data-step="0">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">1</span>
+          <span class="step-title">Instalar el adaptador PostgreSQL</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Instala <code>psycopg2-binary</code>, el conector que permite a Django comunicarse con PostgreSQL.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>pip install psycopg2-binary</div>
+          <div class="note note-warning">⚠️ Si estás en Mac/Linux y <code>psycopg2-binary</code> falla, instala primero: <code>sudo apt install libpq-dev</code> o <code>brew install postgresql</code></div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab2" data-step="1">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">2</span>
+          <span class="step-title">Ir a PGAdmin y crear la base de datos</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Abre PGAdmin (o terminal) y crea una base de datos para tu proyecto.</p>
+          <div class="code-block"><span class="lang-tag">sql</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>-- También puedes crearla desde terminal
+CREATE DATABASE nombre_bd;</div>
+          <div class="note note-info">💡 El nombre de la BD debe ser descriptivo, ej: <code>django_coreui_db</code>.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab2" data-step="2">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">3</span>
+          <span class="step-title">Configurar settings.py</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Reemplaza el bloque <code>DATABASES</code> completo en <code>settings.py</code>.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># settings.py — Reemplaza TODO el bloque DATABASES
+
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'nombre_bd',
+        'USER': 'tu_usuario',
+        'PASSWORD': 'tu_contraseña',
+        'HOST': 'localhost',
+        'PORT': '5432',
+    }
+}</div>
+          <div class="note note-warning">⚠️ <strong>Nunca subas contraseñas reales a GitHub.</strong> Usa variables de entorno: <code>os.getenv('DB_PASSWORD')</code></div>
+          <div class="note note-success">💡 Puerto por defecto de PostgreSQL: <strong>5432</strong>. Usuario por defecto: <strong>postgres</strong>.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab2" data-step="3">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">4</span>
+          <span class="step-title">Verificar la conexión</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Verifica que Django pueda conectarse a PostgreSQL antes de migrar.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py check --database default</div>
+          <div class="note note-success">✅ Si todo está bien, no verás errores. Si hay problemas, revisa credenciales y que PostgreSQL esté corriendo.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab2" data-step="4">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">5</span>
+          <span class="step-title">Crear migraciones</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Genera las migraciones para la nueva base de datos.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py makemigrations</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab2" data-step="5">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">6</span>
+          <span class="step-title">Aplicar migraciones</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Aplica las migraciones para crear las tablas en PostgreSQL.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py migrate</div>
+          <div class="note note-success">✅ PostgreSQL está conectado y listo. Puedes verificar las tablas desde PGAdmin.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ TAB 3: Django Básico ============ -->
+  <div class="tab-content" id="tab3">
+    <div class="section-intro">
+      <strong>⚙️ Crear Proyecto Django (sin CoreUI)</strong> — 13 pasos básicos para crear cualquier proyecto Django desde cero.
+    </div>
+    <div class="flex-between">
+      <div>
+        <span class="progress-text" id="progress3-text">0 / 13 completado</span>
+      </div>
+      <button class="clear-btn" onclick="clearProgress('tab3')">✕ Reiniciar progreso</button>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progress3-fill"></div></div>
+
+    <div id="steps-tab3">
+      <div class="step-card" data-tab="tab3" data-step="0">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">1</span>
+          <span class="step-title">Crear entorno virtual</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Crea el entorno virtual para aislar dependencias.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python -m venv myenv</div>
+          <div class="note note-info">💡 Escribe bien <code>venv</code>, no <code>ven</code> — error común entre estudiantes.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="1">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">2</span>
+          <span class="step-title">Activar entorno virtual</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Activa según tu sistema operativo.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button># Windows
+myenv\Scripts\activate
+
+# Mac / Linux
+source myenv/bin/activate</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="2">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">3</span>
+          <span class="step-title">Instalar Django</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Instala Django con pip.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>pip install django</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="3">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">4</span>
+          <span class="step-title">Crear proyecto Django</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Dos formas de crear el proyecto.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># Opción 1: Crea carpeta projectname con los archivos adentro
+django-admin startproject projectname
+
+# Opción 2: Crea los archivos en el directorio actual (modular)
+django-admin startproject projectname .</div>
+          <div class="note note-info">💡 La opción 2 (con el punto) es más ordenada para despliegues y evita carpetas anidadas.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="4">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">5</span>
+          <span class="step-title">Entrar a la carpeta del proyecto</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Navega al directorio del proyecto (solo si usaste la opción 1).</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>cd projectname
+# Si usaste el punto, no es necesario este paso</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="5">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">6</span>
+          <span class="step-title">Crear aplicación</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Crea una app dentro del proyecto.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py startapp appname</div>
+          <div class="note note-info">💡 Nombra tu app en plural o con nombre descriptivo: <code>blog</code>, <code>productos</code>, <code>usuarios</code>.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="6">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">7</span>
+          <span class="step-title">Registrar la app en INSTALLED_APPS</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Agrega tu app a <code>settings.py</code>.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># projectname/settings.py
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    ...
+    'appname',  # ← Agregar aquí
+]</div>
+          <div class="note note-warning">⚠️ Error clásico: crear la app y olvidar registrarla. Django no reconocerá los modelos si no está aquí.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="7">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">8</span>
+          <span class="step-title">Editar el modelo</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Define tus modelos en <code>appname/models.py</code>.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># appname/models.py
+from django.db import models
+
+class Producto(models.Model):
+    nombre = models.CharField(max_length=100)
+    precio = models.DecimalField(max_digits=10, decimal_places=2)
+    stock = models.IntegerField(default=0)
+    disponible = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.nombre</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="8">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">9</span>
+          <span class="step-title">Crear migraciones</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Genera las migraciones a partir de tus modelos.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py makemigrations</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="9">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">10</span>
+          <span class="step-title">Aplicar migraciones</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Aplica las migraciones a la base de datos.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py migrate</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="10">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">11</span>
+          <span class="step-title">Crear superusuario</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Crea un administrador para acceder al panel de Django admin.</p>
+          <div class="code-block"><span class="lang-tag">bash</span><button class="copy-btn" onclick="copyCode(this)">Copiar</button>python manage.py createsuperuser</div>
+          <div class="note note-warning">⚠️ Hazlo <strong>después</strong> de <code>migrate</code>, no antes. Si lo haces antes, la tabla de usuarios no existirá.</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="11">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">12</span>
+          <span class="step-title">Editar admin.py</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Registra los modelos en el panel admin.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># appname/admin.py
+from django.contrib import admin
+from .models import Producto
+
+admin.site.register(Producto)</div>
+        </div>
+      </div>
+
+      <div class="step-card" data-tab="tab3" data-step="12">
+        <div class="step-header">
+          <button class="check-btn" onclick="toggleCheck(this)">✓</button>
+          <span class="step-num">13</span>
+          <span class="step-title">Editar vistas y URLs</span>
+          <span class="step-toggle">▼</span>
+        </div>
+        <div class="step-body" onclick="toggleStep(event)">
+          <p>Crea las vistas y conecta las rutas. Este paso es el que suele faltar en muchas guías.</p>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># appname/views.py
+from django.shortcuts import render
+from .models import Producto
+
+def lista_productos(request):
+    productos = Producto.objects.all()
+    return render(request, 'lista.html', {'productos': productos})</div>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># appname/urls.py
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.lista_productos, name='lista'),
+]</div>
+          <div class="settings-block"><button class="copy-btn" onclick="copyCode(this)">Copiar</button># projectname/urls.py
+from django.contrib import admin
+from django.urls import path, include
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('appname.urls')),
+]</div>
+          <div class="note note-success">✅ ¡Ya tienes tu proyecto Django funcionando! Corre <code>python manage.py runserver</code> y revisa tu página.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // === TABS ===
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+
+  // === STEP ACCORDION ===
+  function toggleStep(event) {
+    const card = event.currentTarget.closest('.step-card');
+    card.classList.toggle('open');
+  }
+
+  // Also toggle on header click (but not when clicking the check button)
+  document.querySelectorAll('.step-header').forEach(h => {
+    h.addEventListener('click', (e) => {
+      if (e.target.closest('.check-btn')) return;
+      const card = h.closest('.step-card');
+      card.classList.toggle('open');
+    });
+  });
+
+  // === CHECK BUTTON ===
+  function toggleCheck(btn) {
+    btn.classList.toggle('checked');
+    updateProgress(btn.closest('.step-card').dataset.tab);
+  }
+
+  // === PROGRESS ===
+  function updateProgress(tabId) {
+    const cards = document.querySelectorAll(`#steps-${tabId} .step-card`);
+    const checked = document.querySelectorAll(`#steps-${tabId} .check-btn.checked`);
+    const total = cards.length;
+    const done = checked.length;
+    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+    let fillId, textId;
+    if (tabId === 'tab1') { fillId = 'progress1-fill'; textId = 'progress1-text'; }
+    else if (tabId === 'tab2') { fillId = 'progress2-fill'; textId = 'progress2-text'; }
+    else if (tabId === 'tab3') { fillId = 'progress3-fill'; textId = 'progress3-text'; }
+
+    if (fillId) document.getElementById(fillId).style.width = pct + '%';
+    if (textId) document.getElementById(textId).textContent = `${done} / ${total} completado`;
+  }
+
+  // === CLEAR PROGRESS ===
+  function clearProgress(tabId) {
+    const sectionId = tabId === 'tab1' ? 'tab1' : tabId === 'tab2' ? 'tab2' : 'tab3';
+    document.querySelectorAll(`#steps-${sectionId} .check-btn.checked`).forEach(b => b.classList.remove('checked'));
+    updateProgress(sectionId);
+  }
+
+  // === COPY CODE ===
+  function copyCode(btn) {
+    const block = btn.closest('.code-block, .settings-block');
+    const code = block.textContent.replace('Copiar', '').trim();
+    navigator.clipboard.writeText(code).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = '✅ Copiado';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.classList.remove('copied');
+      }, 1800);
+    });
+  }
+
+  // === KEYBOARD SHORTCUT ===
+  document.addEventListener('keydown', (e) => {
+    if (e.key >= '1' && e.key <= '3') {
+      const btns = document.querySelectorAll('.tab-btn');
+      const idx = parseInt(e.key) - 1;
+      if (btns[idx]) btns[idx].click();
+    }
+  });
+</script>
+
+</body>
+</html>
